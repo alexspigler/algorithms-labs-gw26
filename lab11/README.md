@@ -101,13 +101,13 @@ skipping the item, the value for taking it, and the resulting cell value.
 
 | Cell | Skip | Take | Result |
 |---|---|---|---|
-| `dp[2][5]` | TODO | TODO | TODO |
-| `dp[2][10]` | TODO | TODO | TODO |
-| `dp[3][10]` | TODO | TODO | TODO |
+| `dp[2][5]` | `dp[1][5] = 0` | `20 + dp[1][0] = 20` | 20 |
+| `dp[2][10]` | `dp[1][10] = 30` | `20 + dp[1][5] = 20` | 30 |
+| `dp[3][10]` | `dp[2][10] = 30` | `20 + dp[2][5] = 40` | 40 |
 
 Which items produce the final answer? Give their total weight and value.
 
-**TODO**
+Items 2 and 3 have total weight `5 + 5 = 10` and total value `20 + 20 = 40`.
 
 ### Recover the selected items
 
@@ -143,18 +143,23 @@ Keep all inputs unchanged.
 1.  Derive the time and space bounds for building the table in terms of `n`
     and `W`. Give the traceback time separately.
 
-    **TODO**
+    The table has `(n + 1)(W + 1)` cells with constant work per cell, so time
+    and space are both `Θ((n + 1)(W + 1))`, or `Θ(nW)` for positive `n` and `W`.
+    Traceback visits one cell per item and reverses at most `n` indices, taking `O(n)` time.
 
 2.  A positive capacity stored in `b` binary bits can be as large as
     `2^b - 1`. Why is the table algorithm called *pseudo-polynomial*? What
     happens to its number of columns as `b` grows?
 
-    **TODO**
+    The running time is polynomial in the numeric capacity `W`. The table
+    can have `W + 1 = 2^b` columns, so the maximum number of columns doubles
+    with each extra bit and running time can grow exponentially in `b`.
 
 3.  Memoization would instead start at `dp[n][W]` and save only the cells
     that the recursion reaches. Give one advantage of each approach.
 
-    **TODO**
+    Memoization can save work by skipping unreachable cells. Tabulation
+    avoids recursive calls by filling the table in order.
 
 ---
 
@@ -229,7 +234,17 @@ made, and any character recorded. Stop when either index reaches zero.
 Give the final subsequence. Explain the move from `(3, 4)` using the two
 neighboring values.
 
-**TODO**
+| Cell | Move | Character recorded |
+|---|---|---|
+| `(4, 5)` | Diagonal | `B` |
+| `(3, 4)` | Left | |
+| `(3, 3)` | Diagonal | `C` |
+| `(2, 2)` | Left | |
+| `(2, 1)` | Diagonal | `B` |
+| `(1, 0)` | Stop | |
+
+At `(3, 4)`, the characters differ and `c[3][3] = 2` on the left is greater
+than `c[2][4] = 1` above. Reversing the recorded characters gives `BCB`.
 
 ### 2.2 Implementation and analysis
 
@@ -244,12 +259,17 @@ Empty input strings are valid and have an empty LCS. Keep inputs unchanged.
 1.  For strings of lengths `m` and `n`, derive the table's time and space
     bounds and the traceback time.
 
-    **TODO**
+    The table has `(m + 1)(n + 1)` cells with constant work per cell, so time
+    and space are both `Θ((m + 1)(n + 1))`, or `Θ(mn)` for nonempty strings.
+    Traceback takes `O(m + n)` time because each move decreases at least one
+    index, and reversing and joining the recorded characters fits the same bound.
 
 2.  If we only needed the length, which rows would we need to keep while
     computing a new row?
 
-    **TODO**
+    Keep the previous row and the current row. Each cell uses the previous
+    row for the values above and diagonally above-left and the current row
+    for the value to its left.
 
 ---
 
@@ -321,14 +341,15 @@ Use the lecture network with `s = 0`, `A = 1`, `B = 2`, and `t = 3`:
 | Round | Path | Bottleneck | Total flow |
 |---|---|---|---|
 | 1 | `s -> A -> t` | 7 | 7 |
-| 2 | TODO | TODO | TODO |
-| 3 | TODO | TODO | TODO |
+| 2 | `s -> B -> t` | 8 | 15 |
+| 3 | `s -> A -> B -> t` | 2 | 17 |
 
 After round 3, BFS cannot reach `t`. Which vertices can it reach? Use them
 as `S`. List the edges from `S` to `T` and add their capacities. How does
 this compare with the total flow?
 
-**TODO**
+BFS reaches `S = {s, A, B}`, leaving `T = {t}`. The edges `A -> t` and
+`B -> t` give a cut capacity of `7 + 10 = 17`, equal to the total flow.
 
 ### 3.2 Implementation and analysis
 
@@ -341,19 +362,26 @@ flow matrix. Keep `capacity` unchanged.
 1.  Why do we add `b` to `residual[v][u]`? What can go wrong without
     backward edges?
 
-    **TODO**
+    Adding `b` lets a later path cancel the flow just sent from `u` to `v`
+    and reroute it. Without backward edges, an early path can block a better
+    routing and leave the algorithm with less than the maximum flow.
 
 2.  Consider the diamond network with `s -> A`, `s -> B`, `A -> t`, and
     `B -> t`, each with capacity `C`, plus `A -> B` with capacity 1. How
     many rounds does Edmonds–Karp take? Why could a version that picks *any*
     augmenting path take `2C` rounds?
 
-    **TODO**
+    For `C > 0`, Edmonds–Karp takes two rounds, sending `C` along each of the
+    paths `s -> A -> t` and `s -> B -> t`. An arbitrary choice can alternate
+    `s -> A -> B -> t` and `s -> B -> A -> t`. Each round sends one unit, and
+    the second path restores the capacity on `A -> B`, so the pair can repeat
+    `C` times for `2C` rounds. For `C = 0`, there are zero rounds.
 
 3.  Edmonds–Karp performs `O(VE)` rounds, and each call to `bfs_path` may
     scan the whole matrix. Give the total running time.
 
-    **TODO**
+    Each matrix BFS takes `O(V^2)` time, so `O(VE)` rounds take `O(V^3 E)`.
+    Including the final search and matrix setup and output gives `O(V^3 E + V^2)`.
 
 ---
 
