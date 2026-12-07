@@ -84,13 +84,13 @@ candidate. Use values available in that round.
 
 | Round | Entry | Old value | Candidate | New value |
 |---|---|---|---|---|
-| `B` | `A -> C` | 7 | TODO | TODO |
-| `C` | `A -> D` | infinity | TODO | TODO |
-| `C` | `B -> D` | infinity | TODO | TODO |
+| `B` | `A -> C` | 7 | `3 + 2 = 5` | 5 |
+| `C` | `A -> D` | infinity | `5 + 1 = 6` | 6 |
+| `C` | `B -> D` | infinity | `2 + 1 = 3` | 3 |
 
 Give a shortest path from `A` to `D` and its length. 
 
-[**TODO**]
+The shortest path `A -> B -> C -> D` has length `3 + 2 + 1 = 6`.
 
 ### 1.2 Implementation and analysis
 
@@ -106,6 +106,11 @@ negative cycle exists. An empty matrix returns `[]`.
 and copied matrix. Explain why a route found through `B` can be reused
 in the later `C` round. 
 
+For `n` vertices, the three nested loops each run `n` times with constant
+work per iteration, giving `Θ(n^3)` time. Copying the `n` by `n` matrix
+takes `Θ(n^2)` auxiliary space; checking the diagonal takes `Θ(n)` time.
+The `B` round stores `A -> C = 5`, so the later `C` round reuses that
+distance to get `A -> D = 5 + 1 = 6`.
 
 
 ---
@@ -158,11 +163,15 @@ Use `a = "cat"` and `b = "cut"`. The first two rows are provided.
 |---|---|---|---|---|
 | Empty | 0 | 1 | 2 | 3 |
 | c | 1 | 0 | 1 | 2 |
-| ca | 2 | TODO | TODO | TODO |
-| cat | 3 | TODO | TODO | TODO |
+| ca | 2 | 1 | 1 | 2 |
+| cat | 3 | 2 | 2 | 1 |
 
 **TODO 2.1:** Fill the six cells. For `dp[2][2]`, show all three candidate
 costs and identify the operation that produces the minimum. 
+
+For `dp[2][2]`, deletion costs `dp[1][2] + 1 = 1 + 1 = 2`, insertion
+costs `dp[2][1] + 1 = 1 + 1 = 2`, and substitution costs
+`dp[1][1] + 1 = 0 + 1 = 1`. Substituting `a` with `u` gives the minimum, 1.
 
 ### 2.2 Implementation and analysis
 
@@ -172,6 +181,12 @@ Empty strings are valid inputs. Character comparisons are case-sensitive.
 **TODO 2.3:** Derive time and space bounds for lengths `m` and `n`.
 Explain why transforming an empty string into a nonempty string requires
 a nonzero base-case value.
+
+The table has `(m + 1)(n + 1)` cells. Initialization fills the base row
+and column, and the nested loops do constant work for each of the `mn`
+remaining cells. Time and space are both `Θ((m + 1)(n + 1))`, or `Θ(mn)`
+for nonempty strings. Transforming an empty string into a string of length
+`j` requires `j` insertions, so `dp[0][j] = j`, which is nonzero for `j > 0`.
 
 ---
 
